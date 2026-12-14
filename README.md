@@ -3,6 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/microsoft365-mcp-server.svg)](https://www.npmjs.com/package/microsoft365-mcp-server)
 [![Node.js CI](https://github.com/sapientsai/microsoft365-mcp-server/actions/workflows/node.js.yml/badge.svg)](https://github.com/sapientsai/microsoft365-mcp-server/actions/workflows/node.js.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![microsoft365-mcp-server MCP server](https://glama.ai/mcp/servers/sapientsai/microsoft365-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/sapientsai/microsoft365-mcp-server)
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI assistant work in a user's Microsoft 365: mail,
 calendar, contacts, OneDrive and SharePoint files, Teams chats and channels, Planner, OneNote and To Do, all through
