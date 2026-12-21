@@ -927,17 +927,23 @@ rather than adding load to an upstream that is already failing.
 Every tool call writes `[ms365-audit]` lines to stdout: the tool name, its parameters,
 the result and how long it took, and any error message.
 
-By default a parameter's value is logged only when it's an id (a key ending in `_id`),
-a number or flag, the target `mailbox`, a well-known `folder`, or one of a fixed set of
-choices such as `importance` or `method`. Every other parameter is logged by shape:
-`<3180 chars>`, `<3 items>`, `<object, 2 keys>`. So mail bodies, subjects, recipients,
-file and note content, chat messages, search terms and `graph_query` bodies and paths
-stay out of the parameter lines. An error line holds the tool's error message as written,
-and some of those name the item involved, such as an attachment or a list.
+By default a parameter's value is logged only when it is a number or flag, or when its
+key is one of these: a key ending in `_id`, `mailbox`, `folder`, `top`, or a choice key
+such as `importance`, `status`, `method` or `format`. Every other parameter is logged by
+shape: `<3180 chars>`, `<3 items>`, `<object, 2 keys>`. So mail bodies, subjects,
+recipients, file and note content, chat messages, search terms and `graph_query` bodies,
+paths and headers stay out of the parameter lines.
 
-`MS365_AUDIT_LOG_PARAMS=full` logs every value, with access tokens, passwords and
-secrets still redacted. Use it only for local debugging: if the logs ship to a hosted
-service, every drafted or sent message is copied there.
+Some logged values can still say something about the user. `folder` may be a folder's
+display name, `user_id` may be a person's sign-in address, and a few choice keys accept
+free text, which is cut to one line of at most 256 characters. An error line holds the
+tool's error message as written, and some of those name the item involved, such as an
+attachment or a list.
+
+`MS365_AUDIT_LOG_PARAMS=full` logs every value. It redacts only a top-level
+`access_token`, `password` or `secret` parameter, not a value nested inside one, such
+as an `Authorization` header passed to `graph_query`. Use it only for local debugging:
+if the logs ship to a hosted service, every drafted or sent message is copied there.
 
 Versions up to 1.7.1 logged every parameter value, credentials aside. If you shipped
 those logs off the host, they hold the content of the messages and files the tools

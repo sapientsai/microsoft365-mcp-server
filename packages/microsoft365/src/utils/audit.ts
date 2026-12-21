@@ -17,16 +17,16 @@ export type AuditParamsMode = "metadata" | "full"
 export const auditParamsMode = (env: NodeJS.ProcessEnv = process.env): AuditParamsMode =>
   env.MS365_AUDIT_LOG_PARAMS?.trim().toLowerCase() === "full" ? "full" : "metadata"
 
-// Values the server chooses or the caller picks from a fixed set (enums, counts, well-known folder
-// names), plus the target mailbox, which an audit trail needs. A key not listed here is logged by
-// shape only, so a new tool's content field stays out of the log without anyone remembering it.
+// Keys whose value an audit trail needs and that rarely carry content: choice keys (some are plain
+// strings in their schemas, so free text is possible and gets capped by oneLine), the folder, and
+// the target mailbox. A key not listed here is logged by shape only, so a new tool's content field
+// stays out of the log without anyone remembering it. The README's "Audit log" section lists these.
 const SAFE_KEYS: ReadonlySet<string> = new Set([
   "action",
   "api_version",
   "first_day_of_week",
   "folder",
   "format",
-  "id",
   "importance",
   "mailbox",
   "mark_importance",
