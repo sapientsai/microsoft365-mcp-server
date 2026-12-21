@@ -40,6 +40,12 @@ Mail subjects, sender names and addresses, file and attachment names, and link U
 - The one exception is an idempotent repeat: a write that finds its own earlier success already in place (for example `create_todo_task` with an `external_id` a task already carries) returns a `Right` that names the existing item. The caller wanted that item to exist, and it does, so a retry must not read as a failure.
 - A single idempotent call that saves one part and fails on the next (for example `set_todo_task_state` updating the task but not its extension) returns a `Left` that says what was saved. The caller repeats the whole call, which is safe, so it must see an error rather than a success with a failure buried in the text.
 
+## Lint baseline
+
+- Each package's `eslint-suppressions.json` holds the functype rule hits that predate ts-builds 5 (prefer-fold, no-get-unsafe, prefer-list, no-array-mutation). The rules are errors for new code; don't add to the file to get a change through.
+- When you fix a baselined hit, run `npx eslint --prune-suppressions src` in that package and commit the updated file. Otherwise `lint:check` fails with "suppressions left that do not occur anymore".
+- The file counts hits per file and rule, so renaming a file brings all its hits back. Prune and re-baseline only that file, in the same PR.
+
 ## Pull requests
 
 - Every PR gets a pre-merge review, and the reviewed commit is what merges. After a review, add commits on top. Don't rebase or force-push, or the review no longer matches the head. If a maintainer has pushed to your branch, `git pull` before adding more.
