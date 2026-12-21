@@ -1,0 +1,28 @@
+{
+  "src/graph-request.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 3
+    }
+  },
+  "src/upload/attachment-upload.ts": {
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/utils/odata-helpers.ts": {
+    "functype/no-array-mutation": {
+      "count": 8
+    }
+  },
+  "src/utils/pagination.ts": {
+    "functype/no-array-mutation": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  }
+}

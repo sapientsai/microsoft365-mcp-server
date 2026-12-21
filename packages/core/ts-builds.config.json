@@ -2,6 +2,7 @@
   "srcDir": "./src",
   "validateChain": ["format", "lint", "typecheck", "test", "build"],
   "lint": {
-    "maxWarnings": 0
+    "maxWarnings": 0,
+    "useProjectEslint": true
   }
 }

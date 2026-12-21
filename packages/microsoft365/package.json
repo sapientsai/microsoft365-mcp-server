@@ -72,20 +72,20 @@
   "dependencies": {
     "@azure/identity": "^4.14.1",
     "exceljs": "^4.4.0",
-    "functype": "^1.27.0",
-    "functype-log": "^1.27.0",
-    "mammoth": "^1.13.0",
-    "somamcp": "^2.10.1",
-    "unpdf": "^2.2.1",
+    "functype": "^2.6.0",
+    "functype-log": "^2.6.0",
+    "mammoth": "^1.13.1",
+    "somamcp": "^2.21.0",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@azure/msal-node": "^7.2.2",
+    "@azure/msal-node": "^7.2.5",
     "@sapientsai/document-extract": "workspace:*",
     "@sapientsai/ms-graph-core": "workspace:*",
-    "@types/node": "^24.19.2",
-    "ts-builds": "^4.7.0",
-    "tsdown": "^0.23.7"
+    "@types/node": "^24.19.5",
+    "ts-builds": "^5.0.0",
+    "tsdown": "^0.23.11"
   },
   "engines": {
     "node": ">=24"

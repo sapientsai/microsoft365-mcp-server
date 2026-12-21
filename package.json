@@ -22,6 +22,6 @@
     "build:mcpb": "pnpm --filter microsoft365-mcp-server build:mcpb"
   },
   "devDependencies": {
-    "ts-builds": "^4.7.0"
+    "ts-builds": "^5.0.0"
   }
 }

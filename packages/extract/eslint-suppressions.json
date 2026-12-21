@@ -1,0 +1,7 @@
+{
+  "src/extract.ts": {
+    "functype/no-array-mutation": {
+      "count": 2
+    }
+  }
+}

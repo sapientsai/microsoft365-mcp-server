@@ -1,0 +1,20 @@
+{
+  "src/tools/graph-passthrough.ts": {
+    "functype/prefer-list": {
+      "count": 1
+    }
+  },
+  "src/tools/sharepoint-search.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-list": {
+      "count": 1
+    }
+  },
+  "src/upload/upload-route.ts": {
+    "functype/prefer-fold": {
+      "count": 2
+    }
+  }
+}

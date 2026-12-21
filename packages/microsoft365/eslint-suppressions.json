@@ -1,0 +1,237 @@
+{
+  "src/auth/account-registry.ts": {
+    "functype/prefer-fold": {
+      "count": 2
+    }
+  },
+  "src/auth/auth-manager.ts": {
+    "functype/prefer-fold": {
+      "count": 4
+    },
+    "functype/prefer-list": {
+      "count": 2
+    }
+  },
+  "src/auth/auth-modes.ts": {
+    "functype/prefer-list": {
+      "count": 1
+    }
+  },
+  "src/client/graph-client.ts": {
+    "functype/no-get-unsafe": {
+      "count": 3
+    },
+    "functype/prefer-fold": {
+      "count": 5
+    },
+    "functype/prefer-list": {
+      "count": 1
+    }
+  },
+  "src/index.ts": {
+    "functype/no-array-mutation": {
+      "count": 2
+    },
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 11
+    }
+  },
+  "src/mail/batch-move.ts": {
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/mail/mailbox.ts": {
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/tools/auth-tools.ts": {
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/tools/calendar-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 3
+    },
+    "functype/prefer-list": {
+      "count": 2
+    }
+  },
+  "src/tools/chat-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 10
+    },
+    "functype/prefer-list": {
+      "count": 3
+    }
+  },
+  "src/tools/contacts-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 10
+    },
+    "functype/prefer-list": {
+      "count": 2
+    }
+  },
+  "src/tools/drive-item-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 8
+    },
+    "functype/prefer-fold": {
+      "count": 7
+    }
+  },
+  "src/tools/files-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 7
+    },
+    "functype/prefer-fold": {
+      "count": 3
+    },
+    "functype/prefer-list": {
+      "count": 1
+    }
+  },
+  "src/tools/graph-query-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 2
+    }
+  },
+  "src/tools/groups-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/tools/mail-settings-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 13
+    },
+    "functype/prefer-fold": {
+      "count": 16
+    },
+    "functype/prefer-list": {
+      "count": 1
+    }
+  },
+  "src/tools/mail-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 35
+    },
+    "functype/prefer-fold": {
+      "count": 35
+    },
+    "functype/prefer-list": {
+      "count": 1
+    }
+  },
+  "src/tools/meetings-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 7
+    }
+  },
+  "src/tools/onenote-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/tools/planner-tools.ts": {
+    "functype/no-array-mutation": {
+      "count": 4
+    },
+    "functype/no-get-unsafe": {
+      "count": 1
+    }
+  },
+  "src/tools/read-document-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 4
+    }
+  },
+  "src/tools/save-attachment-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 2
+    },
+    "functype/prefer-fold": {
+      "count": 5
+    }
+  },
+  "src/tools/sharepoint-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/tools/teams-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/tools/todo-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 12
+    },
+    "functype/prefer-list": {
+      "count": 4
+    }
+  },
+  "src/tools/users-tools.ts": {
+    "functype/no-get-unsafe": {
+      "count": 1
+    },
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/upload/upload-auth.ts": {
+    "functype/prefer-fold": {
+      "count": 1
+    }
+  },
+  "src/utils/formatters.ts": {
+    "functype/prefer-list": {
+      "count": 2
+    }
+  },
+  "src/utils/teams-markdown.ts": {
+    "functype/no-array-mutation": {
+      "count": 2
+    }
+  }
+}
