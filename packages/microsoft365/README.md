@@ -858,35 +858,36 @@ All list tools support `fetch_all_pages: true` to automatically follow `@odata.n
 
 ## Environment Variables
 
-| Variable                        | Description                                                                                                                     | Default             |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `MS365_AUTH_MODE`               | Auth mode: `interactive`, `certificate`, `client-secret`, `client-token`, `oauth-proxy`                                         | `interactive`       |
-| `MS365_TENANT_ID`               | Azure AD tenant ID                                                                                                              | `common`            |
-| `MS365_CLIENT_ID`               | Azure AD application (client) ID                                                                                                | --                  |
-| `MS365_CLIENT_SECRET`           | Client secret (for `client-secret` and `oauth-proxy` modes)                                                                     | --                  |
-| `MS365_CERT_PATH`               | Certificate path (for `certificate` mode)                                                                                       | --                  |
-| `MS365_CERT_PASSWORD`           | Certificate password (optional)                                                                                                 | --                  |
-| `MS365_ACCESS_TOKEN`            | Initial access token (for `client-token` mode)                                                                                  | --                  |
-| `MS365_USE_DEVICE_CODE`         | Skip the browser in `interactive` mode and use device code                                                                      | `false`             |
-| `MS365_DISABLE_SIGN_IN`         | In `interactive` mode, fail instead of prompting when the cached sign-in cannot be reused                                       | `false`             |
-| `MS365_TOKEN_CACHE`             | Persist the `interactive` token cache to disk; `false` keeps it in memory only                                                  | `true`              |
-| `MS365_TOKEN_CACHE_PATH`        | Directory for the persisted token cache and account record                                                                      | `~/.config/...`     |
-| `MS365_OAUTH_BASE_URL`          | Base URL for OAuth proxy mode                                                                                                   | --                  |
-| `MS365_GRAPH_VERSION`           | Graph API version: `v1.0` or `beta`                                                                                             | `v1.0`              |
-| `TRANSPORT_TYPE`                | Transport: `stdio` or `httpStream`                                                                                              | `stdio`             |
-| `PORT`                          | HTTP server port                                                                                                                | `3000`              |
-| `HOST`                          | HTTP server host                                                                                                                | `127.0.0.1`         |
-| `MS365_PRESETS`                 | Comma-separated presets: `personal`, `collaboration`, `productivity`, `rag`, `all`                                              | -- (all tools)      |
-| `MS365_EXTRA_SCOPES`            | Comma-separated Graph scopes added to the requested set (OAuth proxy mode)                                                      | --                  |
-| `MS365_WIDEN_SCOPES_ON_REFRESH` | `true` gives users already signed in any scope added to the list at their next refresh, once it's consented (OAuth proxy mode)  | `false`             |
-| `MS365_MAX_EXTRACT_BYTES`       | Ceiling over `read_document`'s per-format input caps, in bytes. Never raises them.                                              | -- (per-format)     |
-| `MS365_ALLOWED_MAILBOXES`       | Comma-separated addresses the `mailbox` parameter may target. Unset = any the user can reach when delegated, none when app-only | --                  |
-| `MS365_ENABLED_TOOLS`           | Regex pattern to filter tools                                                                                                   | --                  |
-| `MS365_READ_ONLY`               | Hide write tools                                                                                                                | `false`             |
-| `MS365_ORG_MODE`                | Enable org-only tools (teams, chats, groups, planner)                                                                           | `false`             |
-| `MS365_REQUIRE_DRAFT`           | Hide all `send_*` mail tools and block direct sends through `graph_query`; force the `create_*_draft` + `send_draft` flow       | `false`             |
-| `TOKEN_STORAGE_PATH`            | Directory for persistent OAuth token storage                                                                                    | `/tmp/ms365-tokens` |
-| `FASTMCP_HOST`                  | Older name for `HOST`, read only when `HOST` is unset. The Docker image sets `HOST`, so override with `HOST`                    | `127.0.0.1`         |
+| Variable                        | Description                                                                                                                         | Default             |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `MS365_AUTH_MODE`               | Auth mode: `interactive`, `certificate`, `client-secret`, `client-token`, `oauth-proxy`                                             | `interactive`       |
+| `MS365_TENANT_ID`               | Azure AD tenant ID                                                                                                                  | `common`            |
+| `MS365_CLIENT_ID`               | Azure AD application (client) ID                                                                                                    | --                  |
+| `MS365_CLIENT_SECRET`           | Client secret (for `client-secret` and `oauth-proxy` modes)                                                                         | --                  |
+| `MS365_CERT_PATH`               | Certificate path (for `certificate` mode)                                                                                           | --                  |
+| `MS365_CERT_PASSWORD`           | Certificate password (optional)                                                                                                     | --                  |
+| `MS365_ACCESS_TOKEN`            | Initial access token (for `client-token` mode)                                                                                      | --                  |
+| `MS365_USE_DEVICE_CODE`         | Skip the browser in `interactive` mode and use device code                                                                          | `false`             |
+| `MS365_DISABLE_SIGN_IN`         | In `interactive` mode, fail instead of prompting when the cached sign-in cannot be reused                                           | `false`             |
+| `MS365_TOKEN_CACHE`             | Persist the `interactive` token cache to disk; `false` keeps it in memory only                                                      | `true`              |
+| `MS365_TOKEN_CACHE_PATH`        | Directory for the persisted token cache and account record                                                                          | `~/.config/...`     |
+| `MS365_OAUTH_BASE_URL`          | Base URL for OAuth proxy mode                                                                                                       | --                  |
+| `MS365_GRAPH_VERSION`           | Graph API version: `v1.0` or `beta`                                                                                                 | `v1.0`              |
+| `TRANSPORT_TYPE`                | Transport: `stdio` or `httpStream`                                                                                                  | `stdio`             |
+| `PORT`                          | HTTP server port                                                                                                                    | `3000`              |
+| `HOST`                          | HTTP server host                                                                                                                    | `127.0.0.1`         |
+| `MS365_PRESETS`                 | Comma-separated presets: `personal`, `collaboration`, `productivity`, `rag`, `all`                                                  | -- (all tools)      |
+| `MS365_EXTRA_SCOPES`            | Comma-separated Graph scopes added to the requested set (OAuth proxy mode)                                                          | --                  |
+| `MS365_WIDEN_SCOPES_ON_REFRESH` | `true` gives users already signed in any scope added to the list at their next refresh, once it's consented (OAuth proxy mode)      | `false`             |
+| `MS365_MAX_EXTRACT_BYTES`       | Ceiling over `read_document`'s per-format input caps, in bytes. Never raises them.                                                  | -- (per-format)     |
+| `MS365_ALLOWED_MAILBOXES`       | Comma-separated addresses the `mailbox` parameter may target. Unset = any the user can reach when delegated, none when app-only     | --                  |
+| `MS365_ENABLED_TOOLS`           | Regex pattern to filter tools                                                                                                       | --                  |
+| `MS365_READ_ONLY`               | Hide write tools                                                                                                                    | `false`             |
+| `MS365_ORG_MODE`                | Enable org-only tools (teams, chats, groups, planner)                                                                               | `false`             |
+| `MS365_REQUIRE_DRAFT`           | Hide all `send_*` mail tools and block direct sends through `graph_query`; force the `create_*_draft` + `send_draft` flow           | `false`             |
+| `MS365_AUDIT_LOG_PARAMS`        | `full` writes tool parameter values to the audit log (credentials still redacted). For local debugging; see [Audit log](#audit-log) | -- (metadata only)  |
+| `TOKEN_STORAGE_PATH`            | Directory for persistent OAuth token storage                                                                                        | `/tmp/ms365-tokens` |
+| `FASTMCP_HOST`                  | Older name for `HOST`, read only when `HOST` is unset. The Docker image sets `HOST`, so override with `HOST`                        | `127.0.0.1`         |
 
 ### Graph resilience
 
@@ -920,6 +921,33 @@ circuit-breaker settings, and retries on 429.
 
 When the breaker is open, calls fail fast as a `throttle` error carrying `retryAfter`,
 rather than adding load to an upstream that is already failing.
+
+### Audit log
+
+Every tool call writes `[ms365-audit]` lines to stdout: the tool name, its parameters,
+the result and how long it took, and any error message.
+
+By default a parameter's value is logged only when it is a number or flag, or when its
+key is one of these: a key ending in `_id`, `mailbox`, `folder`, `top`, or a choice key
+such as `importance`, `status`, `method` or `format`. Every other parameter is logged by
+shape: `<3180 chars>`, `<3 items>`, `<object, 2 keys>`. So mail bodies, subjects,
+recipients, file and note content, chat messages, search terms and `graph_query` bodies,
+paths and headers stay out of the parameter lines.
+
+Some logged values can still say something about the user. `folder` may be a folder's
+display name, `user_id` may be a person's sign-in address, and a few choice keys accept
+free text, which is cut to one line of at most 256 characters. An error line holds the
+tool's error message as written, and some of those name the item involved, such as an
+attachment or a list.
+
+`MS365_AUDIT_LOG_PARAMS=full` logs every value. It redacts only a top-level
+`access_token`, `password` or `secret` parameter, not a value nested inside one, such
+as an `Authorization` header passed to `graph_query`. Use it only for local debugging:
+if the logs ship to a hosted service, every drafted or sent message is copied there.
+
+Versions up to 1.7.1 logged every parameter value, credentials aside. If you shipped
+those logs off the host, they hold the content of the messages and files the tools
+handled.
 
 ## Claude Desktop (Local Installation)
 
