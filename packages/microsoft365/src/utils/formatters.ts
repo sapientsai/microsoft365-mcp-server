@@ -70,12 +70,12 @@ export const formatMessageSummary = (msg: GraphMessage, options: MessageSummaryO
   // parse the Graph ID as the line's last element, and Graph returns a Message-ID for nearly all mail.
   const messageId = Option(msg.internetMessageId)
     .map((id) => ` (Message-ID: ${id})`)
-    .orElse("")
+    .getOrElse(() => "")
   const preview = options.preview
     ? Option(msg.bodyPreview?.replace(/\s+/g, " ").trim())
         .filter((text) => text.length > 0)
         .map((text) => `\n  > ${text}`)
-        .orElse("")
+        .getOrElse(() => "")
     : ""
   return `- **${msg.subject ?? "(No Subject)"}** from ${formatSender(msg)} (${msg.receivedDateTime ?? ""})${read}${attachments}${importance}${messageId} (ID: ${msg.id})${preview}`
 }
@@ -529,14 +529,14 @@ export const formatDriveItemSummary = (item: GraphDriveItem, options: DriveItemS
   // resolve the folder, so fall back to it rather than print nothing.
   const parent = Option(item.parentReference?.path)
     .map((path) => ` - in ${decodeDrivePath(path)}`)
-    .or(Option(item.parentReference?.id).map((id) => ` - parent ID: ${id}`))
-    .orElse("")
+    .orElse(() => Option(item.parentReference?.id).map((id) => ` - parent ID: ${id}`))
+    .getOrElse(() => "")
   const modified = Option(item.lastModifiedDateTime)
     .map((date) => ` - modified ${date}`)
-    .orElse("")
+    .getOrElse(() => "")
   const eTag = Option(item.eTag)
     .map((tag) => ` - eTag ${tag}`)
-    .orElse("")
+    .getOrElse(() => "")
   return `- **${item.name ?? "Untitled"}** (ID: ${item.id}) - ${type}${size}${parent}${modified}${eTag}`
 }
 
@@ -560,18 +560,18 @@ export const formatDriveItemDetail = (item: GraphDriveItem, options: DriveItemDe
   const downloadUrl = Option(item["@microsoft.graph.downloadUrl"])
     .filter(() => options.includeDownloadUrl === true)
     .map((url) => `\n- Download URL: ${url}`)
-    .orElse("")
+    .getOrElse(() => "")
   const parentLines = [
     Option(item.parentReference?.path).map((path) => `\n- Parent Path: ${decodeDrivePath(path)}`),
     Option(item.parentReference?.id).map((id) => `\n- Parent ID: ${id}`),
     Option(item.parentReference?.driveId).map((id) => `\n- Drive ID: ${id}`),
   ]
-    .map((line) => line.orElse(""))
+    .map((line) => line.getOrElse(() => ""))
     .join("")
   // The value a conditional upload (if_match) takes, so a read-modify-write can't silently overwrite.
   const eTagLine = Option(item.eTag)
     .map((tag) => `\n- eTag: ${tag}`)
-    .orElse("")
+    .getOrElse(() => "")
 
   return `# ${item.name ?? "Untitled"}
 
@@ -948,8 +948,8 @@ const chatActivity = (chat: GraphChat): string => {
   const sender = preview?.from?.user?.displayName ?? preview?.from?.application?.displayName
   return Option(preview?.createdDateTime)
     .map((date) => ` (last message ${date}${sender ? ` from ${sender}` : ""})`)
-    .or(Option(chat.lastUpdatedDateTime).map((date) => ` (updated: ${date})`))
-    .orElse("")
+    .orElse(() => Option(chat.lastUpdatedDateTime).map((date) => ` (updated: ${date})`))
+    .getOrElse(() => "")
 }
 
 export const formatChatSummary = (chat: GraphChat): string =>

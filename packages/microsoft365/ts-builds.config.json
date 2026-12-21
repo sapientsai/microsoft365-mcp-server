@@ -5,6 +5,7 @@
   },
   "validateChain": ["format", "lint", "typecheck", "test", "build", "check:bundle"],
   "lint": {
-    "maxWarnings": 0
+    "maxWarnings": 0,
+    "useProjectEslint": true
   }
 }

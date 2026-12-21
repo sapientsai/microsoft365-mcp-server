@@ -33,12 +33,12 @@
   },
   "prettier": "ts-builds/prettier",
   "dependencies": {
-    "functype": "^1.27.0"
+    "functype": "^2.6.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
-    "ts-builds": "^4.7.0",
-    "tsdown": "^0.23.7"
+    "@types/node": "^24.19.5",
+    "ts-builds": "^5.0.0",
+    "tsdown": "^0.23.11"
   },
   "engines": {
     "node": ">=24"

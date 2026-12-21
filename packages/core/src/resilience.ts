@@ -278,7 +278,7 @@ export const fetchWithResilience = async (
     // A write can't be retried on a 503, 504, timeout or network error: it may already have run.
     // 429 is the exception: Graph throttles before executing, so retrying a throttled write is
     // safe and follows Graph's documented contract.
-    const is429 = response !== null && response.status === 429
+    const is429 = response?.status === 429
     const retryAllowedByMethod = isRead || is429
     const canRetry = attempt < config.maxRetries && retryAllowedByMethod
 
@@ -293,7 +293,7 @@ export const fetchWithResilience = async (
     }
 
     const delayMs =
-      response !== null && response.status === 429
+      response?.status === 429
         ? (parseRetryAfterMs(response.headers.get("retry-after")) ??
           backoffDelayMs(attempt, config.baseBackoffMs, config.maxBackoffMs))
         : backoffDelayMs(attempt, config.baseBackoffMs, config.maxBackoffMs)
