@@ -90,6 +90,29 @@ describe.each(["client-token", "oauth-proxy"])("%s server environment controls",
     expect(fetchSpy.mock.calls[0]?.[0]).toContain(`/${override ?? "beta"}/me/drive/`)
   })
 
+  it("logs an /upload request without its path", async () => {
+    vi.stubEnv("MS365_AUTH_MODE", mode)
+    vi.stubEnv("MS365_UPLOAD_TOKEN", "TOKEN")
+    vi.stubEnv("MS365_AUDIT_LOG_PARAMS", undefined)
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "uploaded" }))))
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    await import("../src/index")
+    await vi.waitFor(() => expect(server.start).toHaveBeenCalled())
+    const path = "/me/drive/root:/Clients/Acme merger.txt:/content"
+    await server.post.mock.calls.find(([route]) => route === "/upload")?.[1]({
+      req: {
+        query: (key: string) => (key === "path" ? path : undefined),
+        header: () => "Bearer TOKEN",
+        arrayBuffer: async () => new TextEncoder().encode("text").buffer,
+      },
+      json: vi.fn(),
+    })
+    const out = logged.mock.calls.flat().join("\n")
+    logged.mockRestore()
+    expect(out).toContain(`[Upload] path=<${path.length} chars> bytes=4`)
+    expect(out).not.toContain("Acme")
+  })
+
   it("keeps /upload when get_upload_config is enabled", async () => {
     vi.stubEnv("MS365_AUTH_MODE", mode)
     vi.stubEnv("MS365_ENABLED_TOOLS", "^get_upload_config$")

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { auditParams, auditParamsMode, auditToolCall } from "../src/utils/audit"
+import { auditParams, auditParamsMode, auditPath, auditToolCall } from "../src/utils/audit"
 
 const BODY = "<p>Quarterly numbers are attached. Please keep this between us.</p>"
 const SUBJECT = "Confidential: Q3 board pack"
@@ -93,6 +93,12 @@ describe("audit log parameters", () => {
     )
     expect(logged.mailbox).toBe("a@example.com [ms365-audit] forged line")
     expect(String(logged.item_id)).toHaveLength(257)
+  })
+
+  it("logs a path by its length, and in full only in full mode, on one line", () => {
+    const path = "/me/drive/root:/Clients/Acme\nmerger.docx:/content"
+    expect(auditPath(path, "metadata")).toBe(`<${path.length} chars>`)
+    expect(auditPath(path, "full")).toBe("/me/drive/root:/Clients/Acme merger.docx:/content")
   })
 
   it("full mode keeps values but still redacts credentials", () => {
