@@ -31,6 +31,7 @@ import { tokenScopes } from "../auth/token-facts"
 import { getGraphClient } from "../client/graph-client"
 import { defaultVersion } from "../client/graph-version"
 import type { GraphApiError, GraphDriveItem, ODataResponse } from "../types"
+import { auditPath } from "../utils/audit"
 import { formatDriveItemDetail, formatDriveItemList } from "../utils/formatters"
 
 const requireClient = () => {
@@ -398,7 +399,7 @@ export const uploadFileFromPath = async (params: {
   const conditional = params.if_match !== undefined
 
   console.error(
-    `[Upload] local=${params.local_path} bytes=${buffer.length} contentType=${contentType} mode=${!conditional && buffer.length <= SIMPLE_UPLOAD_LIMIT ? "simple" : "session"}${conditional ? " if-match" : ""}`,
+    `[Upload] local=${auditPath(params.local_path)} bytes=${buffer.length} contentType=${contentType} mode=${!conditional && buffer.length <= SIMPLE_UPLOAD_LIMIT ? "simple" : "session"}${conditional ? " if-match" : ""}`,
   )
 
   const result = await uploadDriveContent(apiBase, params.path, resolvedToken, buffer, contentType, conflictBehavior, {

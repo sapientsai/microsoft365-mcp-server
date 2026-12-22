@@ -130,6 +130,21 @@ describe("upload_file_from_path with if_match", () => {
     expect((fetchSpy.mock.calls[0] as [string, RequestInit])[1].headers).toMatchObject({ "If-Match": ETAG })
   })
 
+  it("logs the upload without the local path", async () => {
+    vi.stubEnv("MS365_AUDIT_LOG_PARAMS", undefined)
+    vi.stubGlobal("fetch", sessionThenItem())
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    await uploadFileFromPath({
+      local_path: local,
+      path: "/me/drive/root:/state.json:/content",
+      if_match: ETAG,
+    })
+    const out = logged.mock.calls.flat().join("\n")
+    logged.mockRestore()
+    expect(out).toContain(`[Upload] local=<${local.length} chars> bytes=7`)
+    expect(out).not.toContain("state.json")
+  })
+
   it("reports a stale eTag as precondition-failed", async () => {
     vi.stubGlobal(
       "fetch",

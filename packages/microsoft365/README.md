@@ -934,20 +934,24 @@ shape: `<3180 chars>`, `<3 items>`, `<object, 2 keys>`. So mail bodies, subjects
 recipients, file and note content, chat messages, search terms and `graph_query` bodies,
 paths and headers stay out of the parameter lines.
 
+The `/upload` route and `upload_file_from_path` also write an `[Upload]` line with the
+file's size, content type and upload mode. It gives the length of the file's path, not
+the path.
+
 Some logged values can still say something about the user. `folder` may be a folder's
 display name, `user_id` may be a person's sign-in address, and a few choice keys accept
 free text, which is cut to one line of at most 256 characters. An error line holds the
 tool's error message as written, and some of those name the item involved, such as an
-attachment or a list.
+attachment, a list or a local file.
 
-`MS365_AUDIT_LOG_PARAMS=full` logs every value. It redacts only a top-level
-`access_token`, `password` or `secret` parameter, not a value nested inside one, such
+`MS365_AUDIT_LOG_PARAMS=full` logs every value, and the paths on `[Upload]` lines. It
+redacts only a top-level `access_token`, `password` or `secret` parameter, not a value nested inside one, such
 as an `Authorization` header passed to `graph_query`. Use it only for local debugging:
 if the logs ship to a hosted service, every drafted or sent message is copied there.
 
 Versions up to 1.7.1 logged every parameter value, credentials aside. If you shipped
 those logs off the host, they hold the content of the messages and files the tools
-handled.
+handled. Versions up to 1.7.2 logged the full path on `[Upload]` lines.
 
 ## Claude Desktop (Local Installation)
 

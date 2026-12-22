@@ -75,6 +75,10 @@ export const auditParams = (params: Record<string, unknown>, mode: AuditParamsMo
     ]),
   )
 
+/** A file path for a log line outside the audit log: its length, or the path itself in `full` mode. */
+export const auditPath = (path: string, mode: AuditParamsMode = auditParamsMode()): string =>
+  mode === "full" ? oneLine(path) : `<${path.length} chars>`
+
 export const auditToolCall = (toolName: string, params: Record<string, unknown>): void => {
   logger.info(`tool:${toolName}`, { tool: toolName, params: auditParams(params, auditParamsMode()) })
 }
