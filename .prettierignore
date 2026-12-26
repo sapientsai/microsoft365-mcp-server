@@ -1,2 +1,4 @@
 node_modules
 .DS_Store
+# Oxlint rewrites this file, without a final newline.
+oxlint-suppressions.json

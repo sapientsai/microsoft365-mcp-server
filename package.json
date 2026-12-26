@@ -22,6 +22,11 @@
     "build:mcpb": "pnpm --filter microsoft365-mcp-server build:mcpb"
   },
   "devDependencies": {
-    "ts-builds": "^5.0.0"
+    "@typescript/native": "npm:typescript@7.1.2",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "ts-builds": "^5.2.0",
+    "typescript": "^6.0.3"
   }
 }

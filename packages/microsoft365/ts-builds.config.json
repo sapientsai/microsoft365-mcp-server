@@ -5,7 +5,10 @@
   },
   "validateChain": ["format", "lint", "typecheck", "test", "build", "check:bundle"],
   "lint": {
-    "maxWarnings": 0,
-    "useProjectEslint": true
+    "tool": "oxlint",
+    "maxWarnings": 0
+  },
+  "format": {
+    "tool": "oxfmt"
   }
 }

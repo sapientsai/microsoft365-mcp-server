@@ -20,11 +20,11 @@ All commands delegate to `ts-builds` for consistency across projects:
 pnpm validate        # Main command: format + lint + test + build (use before commits)
 pnpm run ci          # validate's checks without fixing, as CI runs them (type `run`: `pnpm ci` is a clean install)
 
-pnpm format          # Format code with Prettier
+pnpm format          # Format code with oxfmt
 pnpm format:check    # Check formatting only
 
-pnpm lint            # Fix ESLint issues
-pnpm lint:check      # Check ESLint issues only
+pnpm lint            # Fix Oxlint issues
+pnpm lint:check      # Check Oxlint issues only
 
 pnpm test            # Run tests once
 pnpm test:watch      # Run tests in watch mode
@@ -51,7 +51,9 @@ pnpm test -- test/specific.spec.ts          # Run specific file
 - **tsdown**: Underlying bundler configured via `ts-builds/tsdown`
 - **Configuration**: `tsdown.config.ts` imports default config from ts-builds
 - **TypeScript**: `tsconfig.json` extends `ts-builds/tsconfig`
-- **Prettier**: Uses `ts-builds/prettier` shared config
+- **Lint**: Oxlint, with rules from `ts-builds/oxlint-functype` and each package's `oxlint.config.ts`. Known findings are in `oxlint-suppressions.json`; see "Lint baseline" in AGENTS.md
+- **Format**: oxfmt, with the ts-builds style
+- **Two TypeScripts**: `@typescript/native` (7.1) provides `tsc` and the types Oxlint uses. `typescript` stays on 6 for ts-builds' own tools
 
 ### Output Format
 

@@ -11,7 +11,7 @@
 //
 // manifest.json describes the .mcpb desktop extension, which publish.yml attaches to
 // each release. Only its top-level "version" line is rewritten, so the file's own
-// formatting stays as Prettier leaves it.
+// formatting stays as oxfmt leaves it.
 //
 //   node scripts/sync-server-json.mjs           write server.json
 //   node scripts/sync-server-json.mjs --check   fail if either is stale

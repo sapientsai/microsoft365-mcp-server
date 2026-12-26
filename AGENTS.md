@@ -42,9 +42,11 @@ Mail subjects, sender names and addresses, file and attachment names, and link U
 
 ## Lint baseline
 
-- Each package's `eslint-suppressions.json` holds the functype rule hits that predate ts-builds 5 (prefer-fold, no-get-unsafe, prefer-list, no-array-mutation). The rules are errors for new code; don't add to the file to get a change through.
-- When you fix a baselined hit, run `npx eslint --prune-suppressions src` in that package and commit the updated file. Otherwise `lint:check` fails with "suppressions left that do not occur anymore".
-- The file counts hits per file and rule, so renaming a file brings all its hits back. Prune and re-baseline only that file, in the same PR.
+- Each package's `oxlint-suppressions.json` holds the functype rule hits that predate ts-builds 5 (prefer-fold, no-get-unsafe, prefer-list, no-array-mutation). The rules are errors for new code; don't add to the file to get a change through.
+- When you fix a baselined hit, `pnpm lint` lowers its count, and so does `npx oxlint --prune-suppressions src` in that package. Commit the updated file. Otherwise `lint:check` fails with "suppressions that do not occur anymore".
+- On a new hit, Oxlint suggests `oxlint --suppress-all`. Don't run it to get a change through: fix the hit.
+- The file counts hits per file and rule, so renaming a file brings all its hits back. Re-baseline only that file, in the same PR: `npx oxlint --suppress-all src/new-name.ts`, then `npx oxlint --prune-suppressions src`.
+- Oxlint 1.99 has both flags but leaves them out of `--help`, because its editor support for the baseline isn't finished. So an editor shows the baselined hits too. When you update Oxlint, check that a new hit still fails.
 
 ## Pull requests
 

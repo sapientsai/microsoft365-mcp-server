@@ -116,10 +116,7 @@ export const resolveMessageIdOrRef = (idOrRef: string, mailbox?: string): RefRes
 const describeMailbox = (mailbox: MailboxKey): string => mailbox ?? "your own mailbox"
 
 /** Human-readable reason a ref did not resolve, for the tool layer to surface. */
-export const describeRefFailure = (
-  resolution: Exclude<RefResolution, { kind: "id" }>,
-  requested: MailboxKey,
-): string =>
+export const describeRefFailure = (resolution: Exclude<RefResolution, { kind: "id" }>, requested: MailboxKey): string =>
   resolution.kind === "unknown"
     ? `Unknown message ref "${resolution.ref}". Refs come from scan_messages and expire after a restart, or once many newer ones push them out — re-run the scan to refresh them.`
     : `Message ref "${resolution.ref}" was scanned in ${describeMailbox(resolution.mintedFor)}, but this call addresses ${describeMailbox(requested)}. Re-scan that mailbox, or pass the mailbox the ref came from.`
