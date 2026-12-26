@@ -127,10 +127,7 @@ export const formatAttachmentList = (
     ? "No attachments found."
     : `# Attachments\n\n${attachments.map((a) => formatAttachmentSummary(messageId, a, prefix)).join("\n")}`
 
-export const formatMessageList = (
-  messages: ReadonlyArray<GraphMessage>,
-  options: MessageSummaryOptions = {},
-): string =>
+export const formatMessageList = (messages: ReadonlyArray<GraphMessage>, options: MessageSummaryOptions = {}): string =>
   messages.length === 0
     ? "No messages found."
     : `# Messages\n\n${messages.map((msg) => formatMessageSummary(msg, options)).join("\n")}`

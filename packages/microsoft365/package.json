@@ -45,7 +45,6 @@
     "serve": "pnpm build && node dist/index.js",
     "build:mcpb": "bash scripts/build-mcpb.sh"
   },
-  "prettier": "ts-builds/prettier",
   "keywords": [
     "mcp",
     "microsoft-365",
@@ -84,7 +83,7 @@
     "@sapientsai/document-extract": "workspace:*",
     "@sapientsai/ms-graph-core": "workspace:*",
     "@types/node": "^24.19.5",
-    "ts-builds": "^5.0.0",
+    "ts-builds": "^5.2.0",
     "tsdown": "^0.23.11"
   },
   "engines": {

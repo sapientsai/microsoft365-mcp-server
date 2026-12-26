@@ -5,7 +5,10 @@
     "check:version": "node scripts/check-version-baked.mjs"
   },
   "lint": {
-    "maxWarnings": 0,
-    "useProjectEslint": true
+    "tool": "oxlint",
+    "maxWarnings": 0
+  },
+  "format": {
+    "tool": "oxfmt"
   }
 }

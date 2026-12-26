@@ -15,6 +15,9 @@ updates:
       # Raise it together with .nvmrc instead.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 is installed as @typescript/native. typescript stays on 6 beside it.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     # One weekly PR for every minor and patch bump, instead of one PR each. Majors still come one
     # at a time, because each needs its own look.
     groups:

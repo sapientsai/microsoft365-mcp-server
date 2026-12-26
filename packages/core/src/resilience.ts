@@ -216,6 +216,26 @@ export const thrownWriteNote = (err: unknown): string => (isCircuitOpenError(err
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>
 
+type FetchOutcome = { readonly response: Response | null; readonly networkError: unknown }
+
+/** One attempt, aborted after `timeoutMs`. It returns the error instead of throwing it. */
+const fetchOnce = async (
+  url: string,
+  init: RequestInit | undefined,
+  timeoutMs: number,
+  fetchImpl: FetchLike,
+): Promise<FetchOutcome> => {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return { response: await fetchImpl(url, { ...init, signal: controller.signal }), networkError: null }
+  } catch (err) {
+    return { response: null, networkError: err }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /**
  * Wraps `fetch` with timeout + retry + circuit-breaker semantics.
  *
@@ -249,22 +269,10 @@ export const fetchWithResilience = async (
   const method = (init?.method ?? "GET").toString().toUpperCase()
   const isRead = isReadMethod(method)
 
-  /* eslint-disable functype/no-let -- retry loop: the attempt counter advances per
-     iteration, and the fetch outcome has to escape the try/catch that produced it. */
+  /* eslint-disable functype/no-let -- retry loop: the attempt counter advances per iteration. */
   let attempt = 0
   for (;;) {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), config.fetchTimeoutMs)
-
-    let response: Response | null = null
-    let networkError: unknown = null
-    try {
-      response = await fetchImpl(url, { ...init, signal: controller.signal })
-    } catch (err) {
-      networkError = err
-    } finally {
-      clearTimeout(timer)
-    }
+    const { response, networkError } = await fetchOnce(url, init, config.fetchTimeoutMs, fetchImpl)
 
     if (wasRefusedBeforeSending(networkError)) {
       throw new RequestNotSentError("fetch refused to build the request, so nothing was sent.")
