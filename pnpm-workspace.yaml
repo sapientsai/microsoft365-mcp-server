@@ -36,6 +36,11 @@ overrides:
   # postcss ^8.5.6 and esbuild ^0.27.0 || ^0.28.0, so these stay inside its ranges.
   postcss: "^8.5.23"
   esbuild: "^0.28.1"
+  # exceljs 4.4.0 still asks for unzipper ^0.10 and uuid ^8. These clear GHSA-2756-j7rr-9464 (high)
+  # and GHSA-w5hq-g745-h8pq (moderate). exceljs only loads unzipper in its streaming reader, which
+  # we don't use, and only calls uuid's v4.
+  "exceljs>unzipper": "^0.12.5"
+  "exceljs>uuid": "^11.1.1"
 publicHoistPattern:
   - "*vitest*"
   - "typescript"
