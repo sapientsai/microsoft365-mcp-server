@@ -12,6 +12,8 @@ services:
       - MS365_ORG_MODE=${MS365_ORG_MODE:-false}
       - MS365_PRESETS=${MS365_PRESETS:-}
       - MS365_READ_ONLY=${MS365_READ_ONLY:-false}
+      # Used by every auth mode except oauth-proxy. Blank: a new token at every start, in the logs.
+      - MCP_HTTP_TOKEN=${MCP_HTTP_TOKEN:-}
       - PORT=8080
       - TRANSPORT_TYPE=httpStream
     restart: unless-stopped

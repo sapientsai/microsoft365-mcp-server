@@ -856,6 +856,16 @@ All list tools support `fetch_all_pages: true` to automatically follow `@odata.n
 { "name": "list_messages", "arguments": { "fetch_all_pages": true } }
 ```
 
+## HTTP access
+
+HTTP mode requires a bearer token. stdio, the default, needs none.
+
+- **Set a token:** `MCP_HTTP_TOKEN=$(openssl rand -hex 32)`. Without one, the server creates a new token at every start and prints it to stderr.
+- **Send it:** `Authorization: Bearer <token>` on every request to `/mcp`. A request without it gets 401, and a wrong token gets 403. `/ping` stays open for health checks.
+- **Browser clients:** list each web origin in `HTTP_ALLOWED_ORIGINS`, such as `http://localhost:6274`. No website may call the server by default.
+- **Turn the token off:** `HTTP_ALLOW_UNAUTHENTICATED=true`. Anyone who can reach the port can then use every tool as the account the server signs in with. Requests must still name localhost or a host in `HTTP_ALLOWED_HOSTS`.
+- **`oauth-proxy` mode is different:** each user signs in with Microsoft, so these settings do not apply.
+
 ## Environment Variables
 
 | Variable                        | Description                                                                                                                         | Default             |
@@ -876,6 +886,10 @@ All list tools support `fetch_all_pages: true` to automatically follow `@odata.n
 | `TRANSPORT_TYPE`                | Transport: `stdio` or `httpStream`                                                                                                  | `stdio`             |
 | `PORT`                          | HTTP server port                                                                                                                    | `3000`              |
 | `HOST`                          | HTTP server host                                                                                                                    | `127.0.0.1`         |
+| `MCP_HTTP_TOKEN`                | Bearer token HTTP clients must send. Unset = a new one, printed at every start. Not used in `oauth-proxy` mode                      | -- (generated)      |
+| `HTTP_ALLOWED_ORIGINS`          | Comma-separated web origins whose pages may call the HTTP server                                                                    | --                  |
+| `HTTP_ALLOWED_HOSTS`            | Comma-separated host names the HTTP server answers to. Unset with a token = any                                                     | --                  |
+| `HTTP_ALLOW_UNAUTHENTICATED`    | `true` turns the HTTP token off. Not recommended                                                                                    | `false`             |
 | `MS365_PRESETS`                 | Comma-separated presets: `personal`, `collaboration`, `productivity`, `rag`, `all`                                                  | -- (all tools)      |
 | `MS365_EXTRA_SCOPES`            | Comma-separated Graph scopes added to the requested set (OAuth proxy mode)                                                          | --                  |
 | `MS365_WIDEN_SCOPES_ON_REFRESH` | `true` gives users already signed in any scope added to the list at their next refresh, once it's consented (OAuth proxy mode)      | `false`             |
