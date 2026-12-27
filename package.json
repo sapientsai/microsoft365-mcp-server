@@ -26,7 +26,7 @@
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
-    "ts-builds": "^5.2.0",
+    "ts-builds": "^5.3.1",
     "typescript": "^6.0.3"
   }
 }
