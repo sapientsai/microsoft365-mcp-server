@@ -140,6 +140,7 @@ const rpc = async (server: SomaServerInstance, method: string, params: unknown) 
     new Request(`${BASE}/mcp`, {
       method: "POST",
       headers: {
+        authorization: "Bearer http-token",
         accept: "application/json, text/event-stream",
         "content-type": "application/json",
         "mcp-protocol-version": "2025-06-18",
@@ -180,6 +181,7 @@ describe("caller strings never change the Graph resource a tool reaches", () => 
   beforeAll(async () => {
     storeDirectory = mkdtempSync(join(tmpdir(), "ms365-path-property-"))
     vi.stubEnv("MS365_AUTH_MODE", "client-token")
+    vi.stubEnv("MCP_HTTP_TOKEN", "http-token")
     vi.stubEnv("TRANSPORT_TYPE", "httpStream")
     vi.stubEnv("MS365_ACCESS_TOKEN", "a.b.c")
     vi.stubEnv("TOKEN_STORAGE_PATH", storeDirectory)

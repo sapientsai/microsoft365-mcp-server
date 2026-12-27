@@ -1,3 +1,4 @@
+import { generateHttpToken, type HttpAccess, readHttpAccess } from "@sapientsai/ms-graph-core"
 import { type Either, Left, Right } from "functype/either"
 
 import type { AiSearchConfig } from "./search/ai-search-client"
@@ -13,6 +14,8 @@ export type AppOnlyConfig = {
 export type ServerRuntimeConfig = {
   readonly auth: AppOnlyConfig
   readonly apiKey?: string
+  /** Set only when there is no apiKey and HTTP_ALLOW_UNAUTHENTICATED=true: which hosts and origins may call. */
+  readonly openAccess?: HttpAccess
   readonly transport: "stdio" | "httpStream"
   readonly port: number
   readonly host: string
@@ -110,14 +113,25 @@ const optionalPublicBaseUrl = (env: NodeJS.ProcessEnv, host: string, port: numbe
   return url === undefined ? {} : { publicBaseUrl: url }
 }
 
+// A key always wins: HTTP_ALLOW_UNAUTHENTICATED opens the server only when there is no key to check.
+const optionalOpenAccess = (env: NodeJS.ProcessEnv, apiKey: string | undefined): { openAccess?: HttpAccess } => {
+  if (apiKey !== undefined) return {}
+  const access = readHttpAccess(env, generateHttpToken)
+  return access.token.fold<{ openAccess?: HttpAccess }>(
+    () => ({ openAccess: access }),
+    () => ({}),
+  )
+}
+
 export const resolveServerRuntimeConfig = (env: NodeJS.ProcessEnv = process.env): Either<string, ServerRuntimeConfig> =>
   resolveAppOnlyConfig(env).map((auth) => {
-    const trimmedKey = env.MCP_API_KEY?.trim()
+    const apiKey = blankToUndefined(env.MCP_API_KEY)
     const port = parseInt(env.PORT ?? "8080", 10)
     const host = env.HOST ?? env.FASTMCP_HOST ?? "127.0.0.1"
     return {
       auth,
-      apiKey: trimmedKey === "" ? undefined : trimmedKey,
+      apiKey,
+      ...optionalOpenAccess(env, apiKey),
       transport: env.TRANSPORT_TYPE === "stdio" ? ("stdio" as const) : ("httpStream" as const),
       port,
       host,

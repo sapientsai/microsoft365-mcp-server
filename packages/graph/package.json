@@ -37,14 +37,14 @@
   "dependencies": {
     "@sapientsai/document-extract": "workspace:*",
     "@sapientsai/ms-graph-core": "workspace:*",
-    "functype": "^2.6.0",
+    "functype": "^2.6.1",
     "somamcp": "^2.21.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
-    "ts-builds": "^5.2.0",
-    "tsdown": "^0.23.11"
+    "ts-builds": "^5.3.1",
+    "tsdown": "^0.23.13"
   },
   "engines": {
     "node": ">=24"

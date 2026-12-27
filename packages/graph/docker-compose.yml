@@ -17,6 +17,7 @@ services:
       - MS_GRAPH_CLIENT_ID=${MS_GRAPH_CLIENT_ID:?MS_GRAPH_CLIENT_ID is required}
       - MS_GRAPH_CLIENT_SECRET=${MS_GRAPH_CLIENT_SECRET:?MS_GRAPH_CLIENT_SECRET is required}
       - MS_GRAPH_APP_SCOPES=${MS_GRAPH_APP_SCOPES:-}
+      # Blank: /mcp and /upload refuse every call.
       - MCP_API_KEY=${MCP_API_KEY:-}
       # For a local run. Deployed anywhere else, set MCP_PUBLIC_BASE_URL to the server's public URL.
       - MCP_PUBLIC_BASE_URL=${MCP_PUBLIC_BASE_URL:-http://localhost:${GRAPH_PORT:-8081}}

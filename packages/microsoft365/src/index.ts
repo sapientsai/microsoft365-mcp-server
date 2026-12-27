@@ -2,16 +2,22 @@
 type OAuthSessionContext = { accessToken?: string }
 import {
   attachFile,
+  authenticateWith,
   conflictBehaviorProblem,
   contentTypeProblem,
+  corsFor,
   decodeBase64Upload,
   describeFetchError,
+  describeHttpAccess,
   filenameFromPath,
+  generateHttpToken,
   ifMatchConflictProblem,
   ifMatchProblem,
   loadEnvFileIfPresent,
   MAX_ATTACHMENT_SIZE,
   MAX_UPLOAD_SIZE,
+  MCP_ENDPOINT,
+  readHttpAccess,
   requireDraftMessage,
   resolveUploadContentType,
   SIMPLE_UPLOAD_LIMIT,
@@ -2706,8 +2712,11 @@ const MAX_MCP_REQUEST_BYTES = 10 * 1024 * 1024
 // stay off, so the tool list and the public routes are what the registry and README say they are.
 const SERVER_NAME = "microsoft365-mcp-server"
 
-const buildServer = (allowedTools: Set<string>, auth?: OAuthAuthProvider): SomaServerInstance => {
-  const server = createServer({
+// Who may call: SomaMCP's OAuth provider in oauth-proxy mode, the HTTP token in every other mode, nobody to check on stdio.
+type CallerCheck = { readonly auth: OAuthAuthProvider } | { readonly authenticate: ReturnType<typeof authenticateWith> }
+
+const buildServer = (allowedTools: Set<string>, callers?: CallerCheck): SomaServerInstance => {
+  const options = {
     name: SERVER_NAME,
     version: VERSION,
     instructions: buildInstructions(allowedTools),
@@ -2719,8 +2728,12 @@ const buildServer = (allowedTools: Set<string>, auth?: OAuthAuthProvider): SomaS
     enableHealthEndpoint: false,
     enableInfoEndpoint: false,
     enableIntrospection: false,
-    ...(auth ? { auth } : {}),
-  })
+  } as const
+  // Two calls, because the OAuth provider and the token check carry different session types.
+  const server: SomaServerInstance =
+    callers !== undefined && "authenticate" in callers
+      ? createServer({ ...options, authenticate: callers.authenticate })
+      : createServer({ ...options, ...callers })
   // The Docker HEALTHCHECK, the README and deployment health probes all use this, before any sign-in.
   server.addRoute({
     method: "GET",
@@ -2730,14 +2743,21 @@ const buildServer = (allowedTools: Set<string>, auth?: OAuthAuthProvider): SomaS
   return server
 }
 
-// A browser-based MCP client needs CORS on /mcp, as it had before. SomaMCP's option covers only this
-// path, so the /oauth, /.well-known and /upload routes answer without it. Claude's connectors call
-// from their servers and the upload workflow is curl, so neither needs it.
-const startHttp = async (server: SomaServerInstance): Promise<{ readonly host: string; readonly port: number }> => {
+const httpHost = (): string => process.env.HOST ?? process.env.FASTMCP_HOST ?? "127.0.0.1"
+
+// A browser-based MCP client needs CORS on /mcp. In oauth-proxy mode every origin may ask, because each
+// call needs that user's own sign-in. The other modes act as the server's own account, so only the
+// origins in HTTP_ALLOWED_ORIGINS may. SomaMCP's option covers only this path, so the /oauth,
+// /.well-known and /upload routes answer without it. Claude's connectors call from their servers and
+// the upload workflow is curl, so neither needs it.
+const startHttp = async (
+  server: SomaServerInstance,
+  cors: true | ReturnType<typeof corsFor>,
+): Promise<{ readonly host: string; readonly port: number }> => {
   warnIfStatefulRequested()
   const port = parseInt(process.env.PORT ?? "3000", 10)
-  const host = process.env.HOST ?? process.env.FASTMCP_HOST ?? "127.0.0.1"
-  await server.start({ transportType: "httpStream", httpStream: { port, host, endpoint: "/mcp", cors: true } })
+  const host = httpHost()
+  await server.start({ transportType: "httpStream", httpStream: { port, host, endpoint: MCP_ENDPOINT, cors } })
   return { host, port }
 }
 
@@ -2763,7 +2783,7 @@ const main = async () => {
       tenantId: (authConfig as { tenantId: string }).tenantId,
     })
 
-    const server = buildServer(allowedTools, provider)
+    const server = buildServer(allowedTools, { auth: provider })
 
     // Initialize graph client without credential-based auth (tokens come from session)
     initializeGraphClient({ getAccessToken })
@@ -2771,21 +2791,27 @@ const main = async () => {
     registerTools(server, allowedTools, true)
     mountRelayRoutes(server, allowedTools, true)
 
-    const { host, port } = await startHttp(server)
+    const { host, port } = await startHttp(server, true)
     console.error(`[Server] MS 365 MCP Server v${VERSION}${BUILD} (OAuth proxy) running on ${host}:${port}`)
   } else {
     // Standard mode: credential-based auth
     await setupAuth()
 
-    const server = buildServer(allowedTools)
+    // These modes act as the server's own account, so over HTTP every caller must be checked.
+    const access = readHttpAccess(process.env, generateHttpToken)
+    const server = buildServer(
+      allowedTools,
+      transport === "httpStream" ? { authenticate: authenticateWith(access) } : undefined,
+    )
 
     registerTools(server, allowedTools, false)
 
-    const transportType = process.env.TRANSPORT_TYPE ?? "stdio"
-
-    if (transportType === "httpStream") {
+    if (transport === "httpStream") {
+      describeHttpAccess(access, httpHost(), "as the account this server signs in with", process.env).forEach((line) =>
+        console.error(line),
+      )
       mountRelayRoutes(server, allowedTools, false)
-      const { host, port } = await startHttp(server)
+      const { host, port } = await startHttp(server, corsFor(access))
       console.error(`[Server] MS 365 MCP Server v${VERSION}${BUILD} running on ${host}:${port}`)
     } else {
       await server.start({ transportType: "stdio" })

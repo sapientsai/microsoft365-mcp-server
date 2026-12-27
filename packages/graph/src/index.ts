@@ -1,4 +1,12 @@
-import { type AuthStrategy, createGraphRequest, loadEnvFileIfPresent } from "@sapientsai/ms-graph-core"
+import {
+  authenticateWith,
+  type AuthStrategy,
+  corsFor,
+  createGraphRequest,
+  describeHttpAccess,
+  loadEnvFileIfPresent,
+  MCP_ENDPOINT,
+} from "@sapientsai/ms-graph-core"
 import { createServer, type SomaServerInstance } from "somamcp/node"
 import { z } from "zod"
 
@@ -26,13 +34,44 @@ const VERSION = (typeof __VERSION__ !== "undefined" ? __VERSION__ : "0.0.0-dev")
 const gitHash = process.env.GIT_HASH
 const BUILD = gitHash !== undefined && gitHash.length > 0 ? ` (${gitHash.slice(0, 7)})` : ""
 
+// The check run on every HTTP call. With MCP_API_KEY, the caller must present it. Without one, every
+// call is refused, because this server acts as the app across the whole tenant; the operator can open
+// it with HTTP_ALLOW_UNAUTHENTICATED=true. stdio has no caller to check, so it gets none without a key.
+//
+// Shared by the httpStream transport AND the protected /upload route. Both hand it a web Request.
+// presentedApiKey accepts the key from the Authorization header or an ?api_key= query parameter:
+// clients that can only be handed a URL have no other way to send it. On the MCP endpoint somamcp
+// serves a rejected Response as-is, so a bad or missing key is a 401. Non-async (returns a Promise)
+// to satisfy the no-floating-await rule.
+type CallerCheck = (request: unknown) => Promise<{ readonly ok: true }>
+
+const isMcpRequest = (request: unknown): boolean =>
+  request instanceof Request && new URL(request.url).pathname === MCP_ENDPOINT
+
+const callerCheck = ({ apiKey, openAccess, transport }: ServerRuntimeConfig): CallerCheck | undefined => {
+  if (apiKey !== undefined) {
+    return (request) =>
+      authorizesWithApiKey(presentedApiKey(request), apiKey, uploadTargetOf(request))
+        ? Promise.resolve({ ok: true })
+        : Promise.reject(new Response("Unauthorized", { status: 401 }))
+  }
+  if (transport === "stdio") return undefined
+  const mcpCheck: CallerCheck =
+    openAccess !== undefined
+      ? (request) => authenticateWith(openAccess)(request as Request | undefined)
+      : () => Promise.reject(new Response("Unauthorized: this server has no MCP_API_KEY set.", { status: 401 }))
+  // Without a key only /mcp can ever open. An Error, unlike a Response, leaves the answer to the
+  // route, so /upload still says it isn't configured (503).
+  return (request) =>
+    isMcpRequest(request) ? mcpCheck(request) : Promise.reject(new Error("Unauthorized: no MCP_API_KEY is set."))
+}
+
 // App-only Microsoft Graph server on the somamcp shell: auth wired through core's
 // AuthStrategy, tools for the generic Graph passthrough, $batch, read_document extraction,
 // SharePoint/AI Search, and a protected /upload relay route (POST/PUT). The httpStream
 // transport and /upload share one `authenticate` gate via somamcp's `protected` routes.
 export const buildServer = (config: ServerRuntimeConfig, auth: AuthStrategy): SomaServerInstance => {
-  // Capture as a const so the truthy-narrowing to `string` survives into the closure.
-  const { apiKey } = config
+  const authenticate = callerCheck(config)
   const server = createServer({
     name: "microsoft-mcp-server",
     version: VERSION,
@@ -43,22 +82,7 @@ export const buildServer = (config: ServerRuntimeConfig, auth: AuthStrategy): So
     // transport-level ping needs a standing server-to-client stream, which stateless has none of.
     // 20s sits comfortably under the shortest idle timeout we are likely to sit behind.
     streamKeepalive: { enabled: true, intervalMs: 20_000 },
-    ...(apiKey
-      ? {
-          // Shared gate for the httpStream transport AND the protected /upload route. Both
-          // hand it a web Request. presentedApiKey accepts the key from the Authorization
-          // header or an ?api_key= query parameter — clients that can only be handed a URL
-          // have no other way to send it. On the MCP endpoint somamcp serves a rejected
-          // Response as-is, so a bad or missing key is a 401. Non-async (returns a Promise)
-          // to satisfy the no-floating-await rule.
-          authenticate: (request: unknown): Promise<{ apiKey: string }> => {
-            if (!authorizesWithApiKey(presentedApiKey(request), apiKey, uploadTargetOf(request))) {
-              return Promise.reject(new Response("Unauthorized", { status: 401 }))
-            }
-            return Promise.resolve({ apiKey })
-          },
-        }
-      : {}),
+    ...(authenticate ? { authenticate } : {}),
   })
 
   // Reports whether the server can acquire an app-only Microsoft Graph token (no leak).
@@ -128,9 +152,24 @@ export const main = async (): Promise<void> => {
           "can't build an upload URL callers can reach, and refuses. Set MCP_PUBLIC_BASE_URL to this server's public URL.",
       )
     }
+    if (config.openAccess !== undefined) {
+      describeHttpAccess(config.openAccess, config.host, "as this app, across the whole tenant", process.env).forEach(
+        (line) => console.error(line),
+      )
+    } else if (config.apiKey === undefined) {
+      console.error(
+        "[Auth] Warning: MCP_API_KEY is not set, so every call over HTTP is refused. Set it, and have clients send " +
+          "Authorization: Bearer <key>.",
+      )
+    }
     await server.start({
       transportType: "httpStream",
-      httpStream: { port: config.port, host: config.host, endpoint: "/mcp" },
+      httpStream: {
+        port: config.port,
+        host: config.host,
+        endpoint: MCP_ENDPOINT,
+        ...(config.openAccess !== undefined ? { cors: corsFor(config.openAccess) } : {}),
+      },
     })
     console.error(
       `[Server] microsoft-mcp-server v${VERSION}${BUILD} (app-only, stateless) on ${config.host}:${config.port}`,

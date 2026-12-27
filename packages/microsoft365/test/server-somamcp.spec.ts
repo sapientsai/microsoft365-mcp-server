@@ -45,7 +45,14 @@ const startServer = async (mode: string): Promise<SomaServerInstance> => {
   return captured.server as SomaServerInstance
 }
 
-const rpc = async (server: SomaServerInstance, method: string, params: unknown = {}): Promise<Response> =>
+const HTTP_TOKEN = "http-token"
+
+const rpc = async (
+  server: SomaServerInstance,
+  method: string,
+  params: unknown = {},
+  authorization: Record<string, string> = { authorization: `Bearer ${HTTP_TOKEN}` },
+): Promise<Response> =>
   server.fetch(
     new Request(`${BASE}/mcp`, {
       method: "POST",
@@ -53,6 +60,7 @@ const rpc = async (server: SomaServerInstance, method: string, params: unknown =
         accept: "application/json, text/event-stream",
         "content-type": "application/json",
         "mcp-protocol-version": "2025-06-18",
+        ...authorization,
       },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     }),
@@ -69,6 +77,7 @@ beforeEach(() => {
   captured.server = undefined
   captured.azureConfig = undefined
   captured.start.mockClear()
+  vi.stubEnv("MCP_HTTP_TOKEN", HTTP_TOKEN)
   vi.stubEnv("MS365_CLIENT_ID", "00000000-0000-0000-0000-000000000001")
   vi.stubEnv("MS365_CLIENT_SECRET", "secret")
   vi.stubEnv("MS365_ACCESS_TOKEN", "a.b.c")
@@ -119,6 +128,7 @@ describe("client-token over MCP", () => {
         headers: {
           accept: "application/json, text/event-stream",
           "content-type": "application/json",
+          authorization: `Bearer ${HTTP_TOKEN}`,
           "mcp-method": "tools/list",
           "mcp-protocol-version": "2026-07-28",
         },
@@ -141,11 +151,22 @@ describe("client-token over MCP", () => {
     expect(tools.map((tool: { name: string }) => tool.name)).toContain("get_me")
   })
 
-  it("keeps CORS on /mcp for browser-based clients", async () => {
+  it.each([
+    ["no token", {}, 401],
+    ["a wrong token", { authorization: "Bearer wrong" }, 403],
+  ])("refuses a tool list with %s", async (_label, authorization: Record<string, string>, status) => {
+    const server = await startServer("client-token")
+    expect((await rpc(server, "tools/list", {}, authorization)).status).toBe(status)
+  })
+
+  it("opens CORS on /mcp only for the listed origins", async () => {
+    vi.stubEnv("HTTP_ALLOWED_ORIGINS", "https://app.example.com")
     await startServer("client-token")
     await vi.waitFor(() => expect(captured.start).toHaveBeenCalled())
     expect(captured.start).toHaveBeenCalledWith(
-      expect.objectContaining({ httpStream: expect.objectContaining({ cors: true, endpoint: "/mcp" }) }),
+      expect.objectContaining({
+        httpStream: expect.objectContaining({ cors: { origin: ["https://app.example.com"] }, endpoint: "/mcp" }),
+      }),
     )
   })
 
@@ -201,7 +222,7 @@ describe("client-token over MCP", () => {
 describe("oauth-proxy sign-in", () => {
   it("answers an unsigned MCP request with the challenge a client needs to start signing in", async () => {
     const server = await startServer("oauth-proxy")
-    const response = await rpc(server, "tools/list")
+    const response = await rpc(server, "tools/list", {}, {})
     expect(response.status).toBe(401)
     expect(response.headers.get("www-authenticate")).toContain(
       `resource_metadata="${BASE}/.well-known/oauth-protected-resource/mcp"`,

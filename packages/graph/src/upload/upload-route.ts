@@ -96,7 +96,7 @@ export const handleUpload = async (
 
 // The binary upload relay as a first-class somamcp protected route. `protected: true` runs
 // the server's `authenticate` gate before the handler (401 on a bad key / ticket). When no
-// MCP_API_KEY is configured the server registers no `authenticate`, so the gate rejects every
+// MCP_API_KEY is configured the server's check admits no /upload call, so the gate rejects every
 // request — `onUnauthorized` surfaces that as a 503 "not configured" instead of a bare 401,
 // never serving a write endpoint (backed by the server's app-only token) unauthenticated.
 export const buildUploadRoute = (auth: AuthStrategy, apiKey: string | undefined): RouteConfig => ({
