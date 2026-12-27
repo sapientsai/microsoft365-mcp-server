@@ -74,7 +74,7 @@
     "functype": "^2.6.1",
     "functype-log": "^2.6.1",
     "mammoth": "^1.13.1",
-    "somamcp": "^2.21.0",
+    "somamcp": "^2.22.0",
     "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },

@@ -2,22 +2,16 @@
 type OAuthSessionContext = { accessToken?: string }
 import {
   attachFile,
-  authenticateWith,
   conflictBehaviorProblem,
   contentTypeProblem,
-  corsFor,
   decodeBase64Upload,
   describeFetchError,
-  describeHttpAccess,
   filenameFromPath,
-  generateHttpToken,
   ifMatchConflictProblem,
   ifMatchProblem,
   loadEnvFileIfPresent,
   MAX_ATTACHMENT_SIZE,
   MAX_UPLOAD_SIZE,
-  MCP_ENDPOINT,
-  readHttpAccess,
   requireDraftMessage,
   resolveUploadContentType,
   SIMPLE_UPLOAD_LIMIT,
@@ -28,7 +22,14 @@ import {
 } from "@sapientsai/ms-graph-core"
 import { type Either, Left, Right } from "functype/either"
 import type { UserError } from "somamcp"
-import { createServer, type OAuthAuthProvider, type RouteConfig, type SomaServerInstance } from "somamcp/node"
+import {
+  createHttpAccess,
+  createServer,
+  type HttpAccess,
+  type OAuthAuthProvider,
+  type RouteConfig,
+  type SomaServerInstance,
+} from "somamcp/node"
 import { z } from "zod"
 
 import { getAccessToken, initializeAuth } from "./auth"
@@ -2713,7 +2714,7 @@ const MAX_MCP_REQUEST_BYTES = 10 * 1024 * 1024
 const SERVER_NAME = "microsoft365-mcp-server"
 
 // Who may call: SomaMCP's OAuth provider in oauth-proxy mode, the HTTP token in every other mode, nobody to check on stdio.
-type CallerCheck = { readonly auth: OAuthAuthProvider } | { readonly authenticate: ReturnType<typeof authenticateWith> }
+type CallerCheck = { readonly auth: OAuthAuthProvider } | { readonly authenticate: HttpAccess["authenticate"] }
 
 const buildServer = (allowedTools: Set<string>, callers?: CallerCheck): SomaServerInstance => {
   const options = {
@@ -2743,6 +2744,8 @@ const buildServer = (allowedTools: Set<string>, callers?: CallerCheck): SomaServ
   return server
 }
 
+const MCP_ENDPOINT = "/mcp"
+
 const httpHost = (): string => process.env.HOST ?? process.env.FASTMCP_HOST ?? "127.0.0.1"
 
 // A browser-based MCP client needs CORS on /mcp. In oauth-proxy mode every origin may ask, because each
@@ -2752,7 +2755,7 @@ const httpHost = (): string => process.env.HOST ?? process.env.FASTMCP_HOST ?? "
 // the upload workflow is curl, so neither needs it.
 const startHttp = async (
   server: SomaServerInstance,
-  cors: true | ReturnType<typeof corsFor>,
+  cors: true | HttpAccess["cors"],
 ): Promise<{ readonly host: string; readonly port: number }> => {
   warnIfStatefulRequested()
   const port = parseInt(process.env.PORT ?? "3000", 10)
@@ -2798,20 +2801,18 @@ const main = async () => {
     await setupAuth()
 
     // These modes act as the server's own account, so over HTTP every caller must be checked.
-    const access = readHttpAccess(process.env, generateHttpToken)
+    const access = createHttpAccess({ endpoint: MCP_ENDPOINT, risk: "as the account this server signs in with" })
     const server = buildServer(
       allowedTools,
-      transport === "httpStream" ? { authenticate: authenticateWith(access) } : undefined,
+      transport === "httpStream" ? { authenticate: access.authenticate } : undefined,
     )
 
     registerTools(server, allowedTools, false)
 
     if (transport === "httpStream") {
-      describeHttpAccess(access, httpHost(), "as the account this server signs in with", process.env).forEach((line) =>
-        console.error(line),
-      )
+      access.describe(httpHost()).forEach((line) => console.error(line))
       mountRelayRoutes(server, allowedTools, false)
-      const { host, port } = await startHttp(server, corsFor(access))
+      const { host, port } = await startHttp(server, access.cors)
       console.error(`[Server] MS 365 MCP Server v${VERSION}${BUILD} running on ${host}:${port}`)
     } else {
       await server.start({ transportType: "stdio" })

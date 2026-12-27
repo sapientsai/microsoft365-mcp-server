@@ -1,18 +1,10 @@
-import {
-  authenticateWith,
-  type AuthStrategy,
-  corsFor,
-  createGraphRequest,
-  describeHttpAccess,
-  loadEnvFileIfPresent,
-  MCP_ENDPOINT,
-} from "@sapientsai/ms-graph-core"
+import { type AuthStrategy, createGraphRequest, loadEnvFileIfPresent } from "@sapientsai/ms-graph-core"
 import { createServer, type SomaServerInstance } from "somamcp/node"
 import { z } from "zod"
 
 import { authorizesWithApiKey, presentedApiKey, uploadTargetOf } from "./auth/api-key-gate"
 import { createAppOnlyAuthStrategy } from "./auth/app-only-strategy"
-import { resolveServerRuntimeConfig, type ServerRuntimeConfig } from "./config"
+import { MCP_ENDPOINT, resolveServerRuntimeConfig, type ServerRuntimeConfig } from "./config"
 import { buildAiSearchTool } from "./tools/ai-search"
 import { buildDownloadFileTool } from "./tools/download-file"
 import { buildMicrosoftGraphBatchTool, buildMicrosoftGraphTool } from "./tools/graph-passthrough"
@@ -43,7 +35,7 @@ const BUILD = gitHash !== undefined && gitHash.length > 0 ? ` (${gitHash.slice(0
 // clients that can only be handed a URL have no other way to send it. On the MCP endpoint somamcp
 // serves a rejected Response as-is, so a bad or missing key is a 401. Non-async (returns a Promise)
 // to satisfy the no-floating-await rule.
-type CallerCheck = (request: unknown) => Promise<{ readonly ok: true }>
+type CallerCheck = (request: unknown) => Promise<Record<string, unknown>>
 
 const isMcpRequest = (request: unknown): boolean =>
   request instanceof Request && new URL(request.url).pathname === MCP_ENDPOINT
@@ -58,7 +50,7 @@ const callerCheck = ({ apiKey, openAccess, transport }: ServerRuntimeConfig): Ca
   if (transport === "stdio") return undefined
   const mcpCheck: CallerCheck =
     openAccess !== undefined
-      ? (request) => authenticateWith(openAccess)(request as Request | undefined)
+      ? (request) => openAccess.authenticate(request as Request | undefined)
       : () => Promise.reject(new Response("Unauthorized: this server has no MCP_API_KEY set.", { status: 401 }))
   // Without a key only /mcp can ever open. An Error, unlike a Response, leaves the answer to the
   // route, so /upload still says it isn't configured (503).
@@ -153,9 +145,7 @@ export const main = async (): Promise<void> => {
       )
     }
     if (config.openAccess !== undefined) {
-      describeHttpAccess(config.openAccess, config.host, "as this app, across the whole tenant", process.env).forEach(
-        (line) => console.error(line),
-      )
+      config.openAccess.describe(config.host).forEach((line) => console.error(line))
     } else if (config.apiKey === undefined) {
       console.error(
         "[Auth] Warning: MCP_API_KEY is not set, so every call over HTTP is refused. Set it, and have clients send " +
@@ -168,7 +158,7 @@ export const main = async (): Promise<void> => {
         port: config.port,
         host: config.host,
         endpoint: MCP_ENDPOINT,
-        ...(config.openAccess !== undefined ? { cors: corsFor(config.openAccess) } : {}),
+        ...(config.openAccess !== undefined ? { cors: config.openAccess.cors } : {}),
       },
     })
     console.error(
