@@ -1,8 +1,10 @@
-import { generateHttpToken, type HttpAccess, readHttpAccess } from "@sapientsai/ms-graph-core"
 import { type Either, Left, Right } from "functype/either"
+import { createHttpAccess, type HttpAccess } from "somamcp/node"
 
 import type { AiSearchConfig } from "./search/ai-search-client"
 import type { SharePointSearchConfig } from "./tools/sharepoint-search"
+
+export const MCP_ENDPOINT = "/mcp"
 
 export type AppOnlyConfig = {
   readonly tenantId: string
@@ -113,14 +115,15 @@ const optionalPublicBaseUrl = (env: NodeJS.ProcessEnv, host: string, port: numbe
   return url === undefined ? {} : { publicBaseUrl: url }
 }
 
-// A key always wins: HTTP_ALLOW_UNAUTHENTICATED opens the server only when there is no key to check.
+// A key always wins: HTTP_ALLOW_UNAUTHENTICATED opens the server only when there is no key to check. A set
+// MCP_HTTP_TOKEN, which this server doesn't use, keeps it closed too. If this check ever read the flag more
+// loosely than somamcp does, somamcp would ask for a token of its own rather than open.
 const optionalOpenAccess = (env: NodeJS.ProcessEnv, apiKey: string | undefined): { openAccess?: HttpAccess } => {
-  if (apiKey !== undefined) return {}
-  const access = readHttpAccess(env, generateHttpToken)
-  return access.token.fold<{ openAccess?: HttpAccess }>(
-    () => ({ openAccess: access }),
-    () => ({}),
-  )
+  const optedOut = blankToUndefined(env.HTTP_ALLOW_UNAUTHENTICATED) === "true"
+  if (apiKey !== undefined || !optedOut || blankToUndefined(env.MCP_HTTP_TOKEN) !== undefined) return {}
+  return {
+    openAccess: createHttpAccess({ endpoint: MCP_ENDPOINT, env, risk: "as this app, across the whole tenant" }),
+  }
 }
 
 export const resolveServerRuntimeConfig = (env: NodeJS.ProcessEnv = process.env): Either<string, ServerRuntimeConfig> =>

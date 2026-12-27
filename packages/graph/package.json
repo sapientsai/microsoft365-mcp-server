@@ -38,7 +38,7 @@
     "@sapientsai/document-extract": "workspace:*",
     "@sapientsai/ms-graph-core": "workspace:*",
     "functype": "^2.6.1",
-    "somamcp": "^2.21.0",
+    "somamcp": "^2.22.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

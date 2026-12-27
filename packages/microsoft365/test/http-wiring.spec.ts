@@ -55,6 +55,42 @@ describe("who may call the server", () => {
     },
   )
 
+  const http = { MS365_AUTH_MODE: "client-token", TRANSPORT_TYPE: "httpStream" }
+
+  it("generates a token when none is set, and prints it", async () => {
+    const { config } = await startWith({ ...http, MCP_HTTP_TOKEN: " " })
+    const log = vi.mocked(console.error).mock.calls.flat().join("\n")
+    const token = /Generated a token, new at every start: (\S+)/.exec(log)?.[1]
+    await expect(config.authenticate?.(request({}))).rejects.toMatchObject({ status: 401 })
+    await expect(config.authenticate?.(request({ authorization: `Bearer ${token}` }))).resolves.toBeDefined()
+  })
+
+  it("requires a set token even with HTTP_ALLOW_UNAUTHENTICATED=true, and never prints it", async () => {
+    const { config } = await startWith({ ...http, MCP_HTTP_TOKEN: "made-up", HTTP_ALLOW_UNAUTHENTICATED: "true" })
+    await expect(config.authenticate?.(request({ host: "localhost" }))).rejects.toMatchObject({ status: 401 })
+    await expect(config.authenticate?.(request({ authorization: "Bearer wrong" }))).rejects.toMatchObject({
+      status: 403,
+    })
+    expect(vi.mocked(console.error).mock.calls.flat().join("\n")).not.toContain("made-up")
+  })
+
+  it("opens to local callers and listed origins only, with HTTP_ALLOW_UNAUTHENTICATED=true and no token", async () => {
+    const { config, options } = await startWith({
+      ...http,
+      MCP_HTTP_TOKEN: "",
+      HTTP_ALLOW_UNAUTHENTICATED: "true",
+      HTTP_ALLOWED_ORIGINS: "https://app.example.com",
+    })
+    const host = "localhost:3000"
+    expect(options.httpStream?.cors).toEqual({ origin: ["https://app.example.com"] })
+    await expect(config.authenticate?.(request({ host }))).resolves.toBeDefined()
+    await expect(config.authenticate?.(request({ host, origin: "https://app.example.com" }))).resolves.toBeDefined()
+    await expect(config.authenticate?.(request({ host, origin: "https://other.example" }))).rejects.toMatchObject({
+      status: 403,
+    })
+    await expect(config.authenticate?.(request({ host: "attacker.example" }))).rejects.toMatchObject({ status: 403 })
+  })
+
   it("leaves oauth-proxy mode to each user's own sign-in", async () => {
     const { config, options } = await startWith({ MS365_AUTH_MODE: "oauth-proxy", MCP_HTTP_TOKEN: "secret" })
     expect(config.auth).toBe("PROVIDER")

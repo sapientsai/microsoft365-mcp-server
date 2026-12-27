@@ -53,6 +53,12 @@ describe("who may call the app-only server over HTTP", () => {
     expect((await call({ MCP_API_KEY: "made-up-key", HTTP_ALLOW_UNAUTHENTICATED: "true" })).status).toBe(401)
   })
 
+  it("stays closed when MCP_HTTP_TOKEN, which this server doesn't use, is set beside the opt-out", async () => {
+    const env = { HTTP_ALLOW_UNAUTHENTICATED: "true", MCP_HTTP_TOKEN: "made-up-token" }
+    expect((await call(env)).status).toBe(401)
+    expect((await call(env, { authorization: "Bearer made-up-token" })).status).toBe(401)
+  })
+
   it("opens only /mcp, to local callers, with HTTP_ALLOW_UNAUTHENTICATED=true", async () => {
     const env = { HTTP_ALLOW_UNAUTHENTICATED: "true" }
     expect((await call(env)).status).toBe(200)
