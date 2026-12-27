@@ -75,6 +75,19 @@ describe("HTTP access with HTTP_ALLOW_UNAUTHENTICATED=true", () => {
   })
 })
 
+describe("HTTP access with both a token and HTTP_ALLOW_UNAUTHENTICATED=true", () => {
+  it("still requires the token", () => {
+    const env = { MCP_HTTP_TOKEN: "secret", HTTP_ALLOW_UNAUTHENTICATED: "true" }
+    expect(status(env, { host: "localhost:3000" })).toBe(401)
+    expect(status(env, { host: "localhost:3000", authorization: "Bearer wrong" })).toBe(403)
+    expect(status(env, { host: "localhost:3000", authorization: "Bearer secret" })).toBe(200)
+  })
+
+  it("opens when the token is blank", () => {
+    expect(status({ MCP_HTTP_TOKEN: " ", HTTP_ALLOW_UNAUTHENTICATED: "true" }, { host: "localhost:3000" })).toBe(200)
+  })
+})
+
 describe("allow-list entries that can't be read", () => {
   it("reports a host given as a URL instead of allowing it", () => {
     const access = readHttpAccess({ HTTP_ALLOWED_HOSTS: "https://mcp.example.com, nas.lan" }, generate)
@@ -104,6 +117,14 @@ describe("startup", () => {
     expect(messages(open)).toContain("can use every tool, including deleting")
     expect(messages(open)).not.toContain("listens on")
     expect(messages(open, "0.0.0.0")).toContain("listens on 0.0.0.0")
+  })
+
+  it("says the opt-out is ignored when a token is set, without printing the token", () => {
+    const both = messages({ MCP_HTTP_TOKEN: "secret", HTTP_ALLOW_UNAUTHENTICATED: "true" })
+    expect(both).toContain("HTTP_ALLOW_UNAUTHENTICATED=true is ignored")
+    expect(both).not.toContain("no token is required")
+    expect(both).not.toContain("secret")
+    expect(messages({ MCP_HTTP_TOKEN: "secret" })).not.toContain("ignored")
   })
 
   it("sends CORS headers only for listed origins", () => {

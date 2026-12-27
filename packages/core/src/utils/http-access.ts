@@ -41,13 +41,22 @@ function readList(name: string, env: NodeJS.ProcessEnv): ReadonlyArray<string> {
     .filter((item) => item !== "")
 }
 
-/** Read the HTTP access rules. A bearer token is required unless `HTTP_ALLOW_UNAUTHENTICATED=true`. */
+const optedOut = (env: NodeJS.ProcessEnv): boolean =>
+  readEnv("HTTP_ALLOW_UNAUTHENTICATED", env).getOrElse(() => "false") === "true"
+
+/**
+ * Read the HTTP access rules. A bearer token is required unless `HTTP_ALLOW_UNAUTHENTICATED=true`, and a
+ * set `MCP_HTTP_TOKEN` is required even then, so a flag left on from testing can't open the server.
+ */
 export function readHttpAccess(env: NodeJS.ProcessEnv, generateToken: () => string): HttpAccess {
-  const open = readEnv("HTTP_ALLOW_UNAUTHENTICATED", env).getOrElse(() => "false") === "true"
+  const configured = readEnv("MCP_HTTP_TOKEN", env)
   const hosts = readList("HTTP_ALLOWED_HOSTS", env)
   const origins = readList("HTTP_ALLOWED_ORIGINS", env)
   return {
-    token: open ? Option.none() : Option(readEnv("MCP_HTTP_TOKEN", env).getOrElse(generateToken)),
+    token: configured.fold<Option<string>>(
+      () => (optedOut(env) ? Option.none() : Option(generateToken())),
+      () => configured,
+    ),
     allowedHosts: hosts.flatMap((host) => hostname(host).toArray()),
     allowedOrigins: origins.flatMap((origin) => webOrigin(origin).toArray()),
     ignored: [
@@ -146,7 +155,10 @@ export function describeHttpAccess(
           `[Auth] Generated a token, new at every start: ${token}`,
           "[Auth] Set MCP_HTTP_TOKEN to keep one token across restarts.",
         ],
-        () => [],
+        () =>
+          optedOut(env)
+            ? ["[Auth] Warning: HTTP_ALLOW_UNAUTHENTICATED=true is ignored, because MCP_HTTP_TOKEN is set."]
+            : [],
       ),
       "[Auth] Clients must send: Authorization: Bearer <token>",
     ],

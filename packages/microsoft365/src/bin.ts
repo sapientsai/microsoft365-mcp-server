@@ -46,7 +46,7 @@ Environment Variables:
   MCP_HTTP_TOKEN       Token HTTP clients must send, except in oauth-proxy mode (default: a new one, printed at every start)
   HTTP_ALLOWED_ORIGINS Web origins whose pages may call the HTTP server (default: none)
   HTTP_ALLOWED_HOSTS   Host names the HTTP server answers to
-  HTTP_ALLOW_UNAUTHENTICATED  true turns the token off (not recommended)
+  HTTP_ALLOW_UNAUTHENTICATED  true turns the token off, unless MCP_HTTP_TOKEN is set (not recommended)
 
 For more information, visit: https://github.com/sapientsai/microsoft365-mcp-server
 `)
