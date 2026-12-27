@@ -27,6 +27,7 @@ describe("HTTP access with a token (the default)", () => {
     const env = { MCP_HTTP_TOKEN: "secret" }
     expect(status(env, { host: "localhost", authorization: "Bearer secret" })).toBe(200)
     expect(status(env, { host: "localhost", authorization: "Bearer generated" })).toBe(403)
+    expect(status(env, { host: "localhost", authorization: "bearer secret" })).toBe(200)
     expect(status(env, { host: "localhost", authorization: "Basic secret" })).toBe(401)
   })
 

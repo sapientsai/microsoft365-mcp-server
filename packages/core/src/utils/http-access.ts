@@ -63,8 +63,9 @@ function sha256(value: string): Buffer {
 
 function checkToken(request: Request, token: string): Option<Response> {
   const header = request.headers.get("authorization") ?? ""
-  if (!header.startsWith("Bearer ")) return Option(new Response(null, { status: 401 }))
-  return crypto.timingSafeEqual(sha256(header.slice(7)), sha256(token))
+  const given = /^Bearer +(.+)$/i.exec(header)?.[1]
+  if (given === undefined) return Option(new Response(null, { status: 401 }))
+  return crypto.timingSafeEqual(sha256(given), sha256(token))
     ? Option.none()
     : Option(new Response(null, { status: 403 }))
 }

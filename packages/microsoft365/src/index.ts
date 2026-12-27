@@ -2,16 +2,22 @@
 type OAuthSessionContext = { accessToken?: string }
 import {
   attachFile,
+  authenticateWith,
   conflictBehaviorProblem,
   contentTypeProblem,
+  corsFor,
   decodeBase64Upload,
   describeFetchError,
+  describeHttpAccess,
   filenameFromPath,
+  generateHttpToken,
   ifMatchConflictProblem,
   ifMatchProblem,
   loadEnvFileIfPresent,
   MAX_ATTACHMENT_SIZE,
   MAX_UPLOAD_SIZE,
+  MCP_ENDPOINT,
+  readHttpAccess,
   requireDraftMessage,
   resolveUploadContentType,
   SIMPLE_UPLOAD_LIMIT,
@@ -160,14 +166,6 @@ import {
 import type { AuthConfig, GraphDriveItem } from "./types"
 import { resolveUploadAccessToken } from "./upload/upload-auth"
 import { auditPath, auditToolCall, auditToolError, auditToolResult } from "./utils/audit"
-import {
-  authenticateWith,
-  corsFor,
-  describeHttpAccess,
-  generateHttpToken,
-  MCP_ENDPOINT,
-  readHttpAccess,
-} from "./utils/http-access"
 import { DAYS_OF_WEEK, RECURRENCE_PATTERN_TYPES, RECURRENCE_RANGE_TYPES, WEEK_INDEXES } from "./utils/recurrence"
 import { MESSAGE_FORMATS } from "./utils/teams-markdown"
 
